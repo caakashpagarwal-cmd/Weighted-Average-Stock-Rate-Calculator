@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFO Weighted Average Cost Calculator - Inventory Valuation Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin: 5px 0;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            background: #f9f9f9;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="file"],
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input[type="file"]:focus,
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-download {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #2980b9;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .alert {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            background: white;
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid #2c3e50;
+        }
+
+        td {
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+
+        tr:nth-child(even) {
+            background: #f5f5f5;
+        }
+
+        tr:hover {
+            background: #efefef;
+        }
+
+        .total-row {
+            background: #ecf0f1;
+            font-weight: 600;
+            border-top: 2px solid #34495e;
+        }
+
+        .number {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-allocated {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-unallocated {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 3px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            background: #f5f5f5;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .tab-button {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-button:hover {
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .summary-card h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .summary-card .value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .export-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .item-details {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+
+        .item-details strong {
+            color: #2c3e50;
+        }
+
+        .allocation-detail {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+
+        .methodology {
+            background: #e8f4f8;
+            border: 1px solid #b3d9e8;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .methodology h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .methodology ol {
+            margin-left: 20px;
+        }
+
+        .methodology li {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 FIFO Weighted Average Cost Calculator</h1>
+            <p>Professional Inventory Valuation Tool - Calculate Closing Stock at FIFO Rates</p>
+            <p style="font-size: 12px; margin-top: 10px;">Maars & Associates, Chartered Accountants</p>
+        </div>
+
+        <div class="content">
+            <!-- Methodology Section -->
+            <div class="section">
+                <div class="section-title">📚 How This Tool Works</div>
+                <div class="methodology">
+                    <h4>FIFO Allocation Methodology:</h4>
+                    <ol>
+                        <li><strong>Input Data:</strong> Upload Purchase Register (item-wise purchases with dates, quantities, rates) and Stock Register (closing stock quantities)</li>
+                        <li><strong>Backward Allocation:</strong> For each item's closing stock, start from the LAST (most recent) purchase and work backwards</li>
+                        <li><strong>Allocate Quantities:</strong> Allocate closing stock from latest purchases. If closing qty exceeds last purchase qty, take balance from second-last purchase, and so on</li>
+                        <li><strong>Calculate Weighted Average:</strong> Weighted Average Rate = Total Cost of Allocated Purchases ÷ Total Closing Qty</li>
+                        <li><strong>Generate Report:</strong> Item-wise valuation with allocation details and audit trail</li>
+                    </ol>
+                    <p style="margin-top: 15px; font-style: italic; color: #0c5460;">
+                        ✓ This method ensures closing stock is valued at the most recent purchase costs, compliant with AS 2 (Accounting Standard 2) - FIFO method
+                    </p>
+                </div>
+            </div>
+
+            <!-- Data Input Section -->
+            <div class="section">
+                <div class="section-title">📁 Step 1: Import Your Data</div>
+
+                <div class="tabs">
+                    <button class="tab-button active" onclick="switchTab('tab-manual')">Manual Entry</button>
+                    <button class="tab-button" onclick="switchTab('tab-excel')">Excel Import</button>
+                </div>
+
+                <!-- Manual Entry Tab -->
+                <div id="tab-manual" class="tab-content active">
+                    <div class="alert alert-info">
+                        ℹ️ <strong>Manual Entry Mode:</strong> Add purchase records and closing stock items one by one below.
+                    </div>
+
+                    <!-- Purchase Entry -->
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="font-size: 16px; color: #2c3e50; margin-bottom: 15px;">Add Purchase Record</h3>
+                        <div class="grid-2">
+                            <div class="input-group">
+                                <label>Item Name</label>
+                                <input type="text" id="manualPurchaseItem" placeholder="e.g., LLDPE F18010">
+                            </div>
+                            <div class="input-group">
+                                <label>Purchase Date</label>
+                                <input type="date" id="manualPurchaseDate">
+                            </div>
+                            <div class="input-group">
+                                <label>Quantity (Kg)</label>
+                                <input type="number" id="manualPurchaseQty" placeholder="0.00" step="0.01">
+                            </div>
+                            <div class="input-group">
+                                <label>Rate (₹/Kg)</label>
+                                <input type="number" id="manualPurchaseRate" placeholder="0.00" step="0.01">
+                            </div>
+                        </div>
+                        <button class="btn-primary" onclick="addManualPurchase()">Add Purchase Record</button>
+                    </div>
+
+                    <!-- Closing Stock Entry -->
+                    <div>
+                        <h3 style="font-size: 16px; color: #2c3e50; margin-bottom: 15px;">Add Closing Stock Item</h3>
+                        <div class="grid-2">
+                            <div class="input-group">
+                                <label>Item Name</label>
+                                <input type="text" id="manualStockItem" placeholder="e.g., LLDPE F18010">
+                            </div>
+                            <div class="input-group">
+                                <label>Closing Quantity (Kg)</label>
+                                <input type="number" id="manualStockQty" placeholder="0.00" step="0.01">
+                            </div>
+                        </div>
+                        <button class="btn-primary" onclick="addManualStock()">Add Stock Item</button>
+                    </div>
+                </div>
+
+                <!-- Excel Import Tab -->
+                <div id="tab-excel" class="tab-content">
+                    <div class="alert alert-info">
+                        ℹ️ <strong>Excel Format Required:</strong> See instructions below for correct CSV/Excel format
+                    </div>
+
+                    <div class="highlight">
+                        <strong>Purchase Register Format (CSV/Excel):</strong><br>
+                        Required columns: <code>ITEM, QTY, RATE</code> + any date column (e.g., <code>PURCHASE FY 25-26</code> or <code>PURCHASE_DATE</code>)<br>
+                        Example: <code>LLDPE F18010, 2026-03-31, 15000, 152.00</code><br><br>
+                        <strong>Stock Register Format (CSV/Excel):</strong><br>
+                        Required columns: <code>ITEM</code> + any quantity column (auto-detected)<br>
+                        Example: <code>LLDPE F18010, 35425.00</code><br><br>
+                        <em style="color:#856404;">✓ The tool auto-detects column names and date formats. Just upload your existing files as-is.</em>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>📤 Purchase Register (CSV/Excel)</label>
+                            <input type="file" id="purchaseFile" accept=".csv,.xlsx,.xls">
+                            <small style="display: block; margin-top: 5px; color: #666;">Upload CSV or Excel file with columns: ITEM, PURCHASE_DATE, QTY, RATE</small>
+                        </div>
+                        <div class="input-group">
+                            <label>📤 Stock Register (CSV/Excel)</label>
+                            <input type="file" id="stockFile" accept=".csv,.xlsx,.xls">
+                            <small style="display: block; margin-top: 5px; color: #666;">Upload CSV or Excel file with columns: ITEM, CLOSING_QTY</small>
+                        </div>
+                    </div>
+
+                    <button class="btn-success" onclick="importExcelFiles()">📥 Import Excel Files</button>
+                </div>
+            </div>
+
+            <!-- Data Preview Section -->
+            <div class="section" id="previewSection" style="display: none;">
+                <div class="section-title">📋 Step 2: Review Imported Data</div>
+
+                <div class="tabs">
+                    <button class="tab-button active" onclick="switchTab('tab-purchases')">Purchase Records</button>
+                    <button class="tab-button" onclick="switchTab('tab-stock')">Closing Stock</button>
+                </div>
+
+                <div id="tab-purchases" class="tab-content active">
+                    <div class="table-container">
+                        <table id="purchaseTable">
+                            <thead>
+                                <tr>
+                                    <th>Item Name</th>
+                                    <th>Purchase Date</th>
+                                    <th class="number">Quantity (Kg)</th>
+                                    <th class="number">Rate (₹/Kg)</th>
+                                    <th class="number">Cost (₹)</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="purchaseTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tab-stock" class="tab-content">
+                    <div class="table-container">
+                        <table id="stockTable">
+                            <thead>
+                                <tr>
+                                    <th>Item Name</th>
+                                    <th class="number">Closing Quantity (Kg)</th>
+                                    <th>Purchases Available</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stockTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="clearAllData()">🗑️ Clear All Data</button>
+                    <button class="btn-success" onclick="calculateFIFO()">🚀 Calculate FIFO Valuation</button>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="section" id="resultsSection" style="display: none;">
+                <div class="section-title">📊 Step 3: FIFO Valuation Results</div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <div class="summary-card">
+                        <h3>Total Items Valued</h3>
+                        <div class="value" id="totalItemsValued">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Total Closing Quantity</h3>
+                        <div class="value" id="totalQtyText">0 Kg</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Total Valuation</h3>
+                        <div class="value" id="totalValueText">₹0</div>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab-button active" onclick="switchTab('tab-results')">Valuation Details</button>
+                    <button class="tab-button" onclick="switchTab('tab-allocation')">Allocation Details</button>
+                    <button class="tab-button" onclick="switchTab('tab-unvalued')">Unvalued Items</button>
+                </div>
+
+                <!-- Results Details Tab -->
+                <div id="tab-results" class="tab-content active">
+                    <div class="table-container">
+                        <table id="resultsTable">
+                            <thead>
+                                <tr>
+                                    <th>Item Name</th>
+                                    <th class="number">Closing Qty (Kg)</th>
+                                    <th class="number">Weighted Avg Rate (₹/Kg)</th>
+                                    <th class="number">Total Value (₹)</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Allocation Details Tab -->
+                <div id="tab-allocation" class="tab-content">
+                    <div class="info-box">
+                        ℹ️ <strong>Allocation Details:</strong> Shows which purchase records were used for each item's closing stock valuation (working backwards from latest purchase)
+                    </div>
+                    <div id="allocationDetails"></div>
+                </div>
+
+                <!-- Unvalued Items Tab -->
+                <div id="tab-unvalued" class="tab-content">
+                    <div id="unvaluedSection"></div>
+                </div>
+
+                <!-- Export Options -->
+                <div style="margin-top: 25px; padding-top: 20px; border-top: 2px solid #ddd;">
+                    <h3 style="font-size: 16px; color: #2c3e50; margin-bottom: 15px;">📥 Export Results</h3>
+                    <div class="export-options">
+                        <button class="btn-download" onclick="exportToCSV()">📊 Download CSV</button>
+                        <button class="btn-download" onclick="generatePDF()">📄 Generate PDF Report</button>
+                        <button class="btn-download" onclick="printResults()">🖨️ Print Results</button>
+                        <button class="btn-secondary" onclick="resetCalculator()">🔄 New Calculation</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>FIFO Weighted Average Cost Calculator v1.0</strong></p>
+            <p>Professional Inventory Valuation Tool | Maars & Associates, Chartered Accountants</p>
+            <p>Compliant with AS 2 (Accounting Standard 2) | FIFO Method | Created for accurate stock valuation</p>
+            <p style="margin-top: 10px; font-size: 11px; opacity: 0.8;">© 2026 Maars & Associates. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Papa/5.3.0/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        // Global data storage
+        let purchaseData = [];
+        let closingStockData = [];
+        let calculationResults = [];
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            // Show selected tab
+            const tabElement = document.getElementById(tabName);
+            if (tabElement) {
+                tabElement.classList.add('active');
+            }
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        // Add manual purchase record
+        function addManualPurchase() {
+            const item = document.getElementById('manualPurchaseItem').value.trim();
+            const date = document.getElementById('manualPurchaseDate').value;
+            const qty = parseFloat(document.getElementById('manualPurchaseQty').value);
+            const rate = parseFloat(document.getElementById('manualPurchaseRate').value);
+
+            if (!item || !date || isNaN(qty) || isNaN(rate) || qty <= 0 || rate <= 0) {
+                alert('Please fill all fields with valid values');
+                return;
+            }
+
+            purchaseData.push({ item, date, qty, rate });
+            showAlert('Purchase record added successfully', 'success');
+            
+            // Clear form
+            document.getElementById('manualPurchaseItem').value = '';
+            document.getElementById('manualPurchaseDate').value = '';
+            document.getElementById('manualPurchaseQty').value = '';
+            document.getElementById('manualPurchaseRate').value = '';
+
+            updateDataPreview();
+        }
+
+        // Add manual closing stock
+        function addManualStock() {
+            const item = document.getElementById('manualStockItem').value.trim();
+            const qty = parseFloat(document.getElementById('manualStockQty').value);
+
+            if (!item || isNaN(qty) || qty <= 0) {
+                alert('Please fill all fields with valid values');
+                return;
+            }
+
+            closingStockData.push({ item, qty });
+            showAlert('Stock item added successfully', 'success');
+            
+            // Clear form
+            document.getElementById('manualStockItem').value = '';
+            document.getElementById('manualStockQty').value = '';
+
+            updateDataPreview();
+        }
+
+        // Read any file (xlsx or csv) and return array of row objects
+        function readFileAsRows(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                const isCSV = file.name.toLowerCase().endsWith('.csv');
+
+                reader.onload = function(e) {
+                    try {
+                        let rows = [];
+                        if (isCSV) {
+                            const result = Papa.parse(e.target.result, {
+                                header: true,
+                                dynamicTyping: true,
+                                skipEmptyLines: true
+                            });
+                            rows = result.data;
+                        } else {
+                            // Excel: use SheetJS
+                            const data = new Uint8Array(e.target.result);
+                            const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+                            const sheetName = workbook.SheetNames[0];
+                            const sheet = workbook.Sheets[sheetName];
+                            rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+                        }
+                        resolve(rows);
+                    } catch (err) {
+                        reject(err);
+                    }
+                };
+
+                reader.onerror = () => reject(new Error('Failed to read file'));
+
+                if (isCSV) {
+                    reader.readAsText(file);
+                } else {
+                    reader.readAsArrayBuffer(file);
+                }
+            });
+        }
+
+        // Parse a date value from Excel — handles Date objects, serials, and strings
+        function parseDate(val) {
+            if (!val) return '';
+            if (val instanceof Date) {
+                const y = val.getFullYear();
+                const m = String(val.getMonth() + 1).padStart(2, '0');
+                const d = String(val.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+            // Excel date serial number
+            if (typeof val === 'number') {
+                const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+                const y = d.getUTCFullYear();
+                const mo = String(d.getUTCMonth() + 1).padStart(2, '0');
+                const dy = String(d.getUTCDate()).padStart(2, '0');
+                return `${y}-${mo}-${dy}`;
+            }
+            // String: normalise DD/MM/YYYY → YYYY-MM-DD
+            const s = String(val).trim();
+            const ddmm = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+            if (ddmm) {
+                const [, d, m, y] = ddmm;
+                const yr = y.length === 2 ? '20' + y : y;
+                return `${yr}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`;
+            }
+            return s; // Return as-is (already YYYY-MM-DD etc.)
+        }
+
+        // Flexible column lookup — tries all likely header variants
+        function getCol(row, candidates) {
+            for (const k of candidates) {
+                // exact match
+                if (row[k] !== undefined && row[k] !== '') return row[k];
+                // case-insensitive match
+                const found = Object.keys(row).find(rk => rk.trim().toLowerCase() === k.toLowerCase());
+                if (found && row[found] !== undefined && row[found] !== '') return row[found];
+            }
+            return undefined;
+        }
+
+        // Import Excel files
+        async function importExcelFiles() {
+            const purchaseFile = document.getElementById('purchaseFile').files[0];
+            const stockFile = document.getElementById('stockFile').files[0];
+
+            if (!purchaseFile || !stockFile) {
+                alert('Please select both Purchase Register and Stock Register files');
+                return;
+            }
+
+            const btn = document.querySelector('button[onclick="importExcelFiles()"]');
+            const origText = btn ? btn.textContent : '';
+            if (btn) btn.textContent = '⏳ Importing...';
+
+            try {
+                const [purchaseRows, stockRows] = await Promise.all([
+                    readFileAsRows(purchaseFile),
+                    readFileAsRows(stockFile)
+                ]);
+
+                // --- Process Purchase Register ---
+                purchaseData = purchaseRows.map(row => {
+                    const item  = String(getCol(row, ['ITEM','Item','item','ITEM NAME','Item Name']) ?? '').trim();
+                    const rawDate = getCol(row, ['PURCHASE FY 25-26','PURCHASE_DATE','Purchase_Date','DATE','Date','PURCHASE DATE','Purchase Date']);
+                    const date  = parseDate(rawDate);
+                    const qty   = parseFloat(getCol(row, ['QTY','Qty','qty','QUANTITY','Quantity']) ?? 0);
+                    const rate  = parseFloat(getCol(row, ['RATE','Rate','rate','UNIT RATE','Unit Rate']) ?? 0);
+                    return { item, date, qty, rate };
+                }).filter(r => r.item && !isNaN(r.qty) && r.qty > 0 && !isNaN(r.rate) && r.rate > 0);
+
+                // --- Process Stock Register ---
+                // Auto-detect closing stock column: last numeric column whose header looks like a date or "closing"
+                const sampleRow = stockRows[0] || {};
+                const allKeys = Object.keys(sampleRow);
+
+                // Try to find the closing stock column automatically
+                let closingQtyKey = null;
+                const priorityKeys = ['CLOSING_QTY','Closing_Qty','CLOSING QTY','Closing Qty','closing_qty',
+                                      'QTY','Qty','qty','QUANTITY','Quantity','CLOSING STOCK','Closing Stock'];
+                for (const k of priorityKeys) {
+                    if (allKeys.find(rk => rk.trim().toLowerCase() === k.toLowerCase())) {
+                        closingQtyKey = allKeys.find(rk => rk.trim().toLowerCase() === k.toLowerCase());
+                        break;
+                    }
+                }
+                // If not found, pick the last numeric column that isn't item-like
+                if (!closingQtyKey) {
+                    const numericCols = allKeys.filter(k => !isNaN(parseFloat(sampleRow[k])) && parseFloat(sampleRow[k]) > 0);
+                    if (numericCols.length > 0) closingQtyKey = numericCols[numericCols.length - 1];
+                }
+
+                const itemKey = allKeys.find(k => k.trim().toLowerCase() === 'item') ||
+                                allKeys.find(k => k.trim().toLowerCase().includes('item'));
+
+                closingStockData = stockRows.map(row => {
+                    const item = String(itemKey ? row[itemKey] : (getCol(row, ['ITEM','Item','item','ITEM NAME']) ?? '')).trim();
+                    const qty  = parseFloat(closingQtyKey ? row[closingQtyKey] : 0);
+                    return { item, qty };
+                }).filter(r => r.item && !isNaN(r.qty) && r.qty > 0);
+
+                if (purchaseData.length === 0) {
+                    showAlert('⚠️ No valid purchase records found. Check that your columns are: ITEM, PURCHASE_DATE (or date column), QTY, RATE', 'error');
+                } else if (closingStockData.length === 0) {
+                    showAlert('⚠️ No valid stock records found. Check that your file has ITEM and a quantity column.', 'error');
+                } else {
+                    showAlert(`✅ Imported ${purchaseData.length} purchase records and ${closingStockData.length} stock items successfully`, 'success');
+                    updateDataPreview();
+                }
+            } catch (error) {
+                showAlert('❌ Error importing files: ' + error.message, 'error');
+                console.error(error);
+            } finally {
+                if (btn) btn.textContent = origText;
+            }
+        }
+
+        // Update data preview
+        function updateDataPreview() {
+            if (purchaseData.length === 0 && closingStockData.length === 0) {
+                document.getElementById('previewSection').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('previewSection').style.display = 'block';
+
+            // Update purchase table
+            const purchaseBody = document.getElementById('purchaseTableBody');
+            purchaseBody.innerHTML = purchaseData.map((p, idx) => `
+                <tr>
+                    <td>${p.item}</td>
+                    <td>${p.date}</td>
+                    <td class="number">${p.qty.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="number">₹${p.rate.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="number">₹${(p.qty * p.rate).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td><button class="btn-danger" onclick="removePurchase(${idx})" style="padding: 5px 10px; font-size: 12px;">Remove</button></td>
+                </tr>
+            `).join('');
+
+            // Update stock table
+            const stockBody = document.getElementById('stockTableBody');
+            stockBody.innerHTML = closingStockData.map((s, idx) => {
+                const hasPurchases = purchaseData.some(p => p.item === s.item);
+                return `
+                    <tr>
+                        <td>${s.item}</td>
+                        <td class="number">${s.qty.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td>${hasPurchases ? '<span class="status-badge status-allocated">✓ Available</span>' : '<span class="status-badge status-unallocated">✗ Not Found</span>'}</td>
+                        <td><button class="btn-danger" onclick="removeStock(${idx})" style="padding: 5px 10px; font-size: 12px;">Remove</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Remove purchase record
+        function removePurchase(idx) {
+            purchaseData.splice(idx, 1);
+            updateDataPreview();
+        }
+
+        // Remove stock item
+        function removeStock(idx) {
+            closingStockData.splice(idx, 1);
+            updateDataPreview();
+        }
+
+        // Clear all data
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all data?')) {
+                purchaseData = [];
+                closingStockData = [];
+                calculationResults = [];
+                document.getElementById('purchaseFile').value = '';
+                document.getElementById('stockFile').value = '';
+                document.getElementById('previewSection').style.display = 'none';
+                document.getElementById('resultsSection').style.display = 'none';
+                showAlert('All data cleared', 'info');
+            }
+        }
+
+        // Calculate FIFO Valuation
+        function calculateFIFO() {
+            if (purchaseData.length === 0 || closingStockData.length === 0) {
+                showAlert('Please import or add both purchase and stock data', 'error');
+                return;
+            }
+
+            calculationResults = [];
+
+            // Group purchases by item
+            const purchasesByItem = {};
+            purchaseData.forEach(p => {
+                if (!purchasesByItem[p.item]) {
+                    purchasesByItem[p.item] = [];
+                }
+                purchasesByItem[p.item].push(p);
+            });
+
+            // Sort purchases by date (earliest to latest)
+            Object.keys(purchasesByItem).forEach(item => {
+                purchasesByItem[item].sort((a, b) => new Date(a.date) - new Date(b.date));
+            });
+
+            // Process each closing stock item
+            closingStockData.forEach(stock => {
+                const purchases = purchasesByItem[stock.item];
+
+                if (!purchases) {
+                    calculationResults.push({
+                        item: stock.item,
+                        closingQty: stock.qty,
+                        weightedAvgRate: null,
+                        totalValue: null,
+                        allocations: [],
+                        status: 'No Purchase Data'
+                    });
+                    return;
+                }
+
+                // FIFO Allocation: Start from LAST purchase and work backwards
+                let remainingQty = stock.qty;
+                let allocations = [];
+                let totalCost = 0;
+
+                // Work backwards from most recent purchase
+                for (let i = purchases.length - 1; i >= 0; i--) {
+                    if (remainingQty <= 0) break;
+
+                    const purchase = purchases[i];
+                    const qtyAllocated = Math.min(remainingQty, purchase.qty);
+                    const costAllocated = qtyAllocated * purchase.rate;
+
+                    allocations.unshift({
+                        date: purchase.date,
+                        qty: qtyAllocated,
+                        rate: purchase.rate,
+                        cost: costAllocated
+                    });
+
+                    totalCost += costAllocated;
+                    remainingQty -= qtyAllocated;
+                }
+
+                const weightedAvgRate = stock.qty > 0 ? totalCost / stock.qty : 0;
+
+                calculationResults.push({
+                    item: stock.item,
+                    closingQty: stock.qty,
+                    weightedAvgRate: weightedAvgRate,
+                    totalValue: totalCost,
+                    allocations: allocations,
+                    status: 'Allocated'
+                });
+            });
+
+            // Sort by value (descending)
+            calculationResults.sort((a, b) => (b.totalValue || 0) - (a.totalValue || 0));
+
+            displayResults();
+        }
+
+        // Display Results
+        function displayResults() {
+            document.getElementById('resultsSection').style.display = 'block';
+
+            const valuedItems = calculationResults.filter(r => r.status === 'Allocated');
+            const unvaluedItems = calculationResults.filter(r => r.status !== 'Allocated');
+
+            const totalQty = valuedItems.reduce((sum, r) => sum + r.closingQty, 0);
+            const totalValue = valuedItems.reduce((sum, r) => sum + (r.totalValue || 0), 0);
+
+            // Update summary cards
+            document.getElementById('totalItemsValued').textContent = valuedItems.length;
+            document.getElementById('totalQtyText').textContent = totalQty.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' Kg';
+            document.getElementById('totalValueText').textContent = '₹' + totalValue.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+            // Results table
+            const resultsBody = document.getElementById('resultsTableBody');
+            resultsBody.innerHTML = valuedItems.map(r => `
+                <tr>
+                    <td>${r.item}</td>
+                    <td class="number">${r.closingQty.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="number">₹${r.weightedAvgRate.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="number">₹${r.totalValue.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td><span class="status-badge status-allocated">✓ Allocated</span></td>
+                </tr>
+            `).join('') + `
+                <tr class="total-row">
+                    <td><strong>TOTAL</strong></td>
+                    <td class="number"><strong>${totalQty.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></td>
+                    <td class="number"><strong>—</strong></td>
+                    <td class="number"><strong>₹${totalValue.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></td>
+                    <td><strong>${valuedItems.length} Items</strong></td>
+                </tr>
+            `;
+
+            // Allocation details
+            const allocationDetails = document.getElementById('allocationDetails');
+            allocationDetails.innerHTML = valuedItems.map(r => `
+                <div class="item-details">
+                    <strong>📦 ${r.item}</strong><br>
+                    Closing Qty: <strong>${r.closingQty.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})} Kg</strong><br>
+                    Weighted Avg Rate: <strong>₹${r.weightedAvgRate.toLocaleString('en-IN', {minimumFractionDigits: 4, maximumFractionDigits: 4})}</strong><br>
+                    Total Value: <strong>₹${r.totalValue.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong><br><br>
+                    <strong>FIFO Allocation (working backwards):</strong><br>
+                    ${r.allocations.map((a, idx) => `
+                        <div class="allocation-detail">
+                            ${idx + 1}. ${a.date}: ${a.qty.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})} Kg @ ₹${a.rate.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})} = ₹${a.cost.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                        </div>
+                    `).join('')}
+                </div>
+            `).join('');
+
+            // Unvalued items
+            const unvaluedSection = document.getElementById('unvaluedSection');
+            if (unvaluedItems.length > 0) {
+                unvaluedSection.innerHTML = `
+                    <div class="alert alert-warning">
+                        ⚠️ <strong>${unvaluedItems.length} Items without purchase data found.</strong> These items require alternative valuation methods.
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Item Name</th>
+                                    <th class="number">Closing Qty (Kg)</th>
+                                    <th>Action Required</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${unvaluedItems.map(r => `
+                                    <tr>
+                                        <td>${r.item}</td>
+                                        <td class="number">${r.closingQty.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                                        <td>Obtain manufacturing cost or cost allocation</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else {
+                unvaluedSection.innerHTML = '<div class="alert alert-success">✓ All items successfully valued</div>';
+            }
+        }
+
+        // Export to CSV
+        function exportToCSV() {
+            const valuedItems = calculationResults.filter(r => r.status === 'Allocated');
+            const totalQty = valuedItems.reduce((sum, r) => sum + r.closingQty, 0);
+            const totalValue = valuedItems.reduce((sum, r) => sum + (r.totalValue || 0), 0);
+
+            let csv = 'FIFO Weighted Average Cost Calculation Report\n';
+            csv += `Generated: ${new Date().toLocaleString('en-IN')}\n\n`;
+
+            csv += 'Item Name,Closing Qty (Kg),Weighted Avg Rate (₹/Kg),Total Value (₹),Status\n';
+            valuedItems.forEach(r => {
+                csv += `"${r.item}",${r.closingQty},${r.weightedAvgRate},${r.totalValue},"${r.status}"\n`;
+            });
+            csv += `TOTAL,${totalQty},,${totalValue},\n`;
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `FIFO_Valuation_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showAlert('CSV file downloaded successfully', 'success');
+        }
+
+        // Generate PDF
+        function generatePDF() {
+            const valuedItems = calculationResults.filter(r => r.status === 'Allocated');
+            const totalQty = valuedItems.reduce((sum, r) => sum + r.closingQty, 0);
+            const totalValue = valuedItems.reduce((sum, r) => sum + (r.totalValue || 0), 0);
+
+            let html = `
+                <h2>FIFO Weighted Average Cost Calculation Report</h2>
+                <p>Generated: ${new Date().toLocaleString('en-IN')}</p>
+                <p>Maars & Associates, Chartered Accountants</p>
+                
+                <h3>Summary</h3>
+                <p>Total Items Valued: ${valuedItems.length}</p>
+                <p>Total Closing Qty: ${totalQty.toLocaleString('en-IN', {minimumFractionDigits: 2})} Kg</p>
+                <p>Total Valuation: ₹${totalValue.toLocaleString('en-IN', {minimumFractionDigits: 2})}</p>
+                
+                <h3>Detailed Results</h3>
+                <table border="1" cellpadding="5" style="border-collapse: collapse; width: 100%;">
+                    <tr style="background: #34495e; color: white;">
+                        <th>Item Name</th>
+                        <th>Closing Qty (Kg)</th>
+                        <th>Weighted Avg Rate (₹/Kg)</th>
+                        <th>Total Value (₹)</th>
+                    </tr>
+                    ${valuedItems.map(r => `
+                        <tr>
+                            <td>${r.item}</td>
+                            <td>${r.closingQty.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+                            <td>₹${r.weightedAvgRate.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+                            <td>₹${r.totalValue.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+                        </tr>
+                    `).join('')}
+                    <tr style="background: #ecf0f1; font-weight: bold;">
+                        <td>TOTAL</td>
+                        <td>${totalQty.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+                        <td>—</td>
+                        <td>₹${totalValue.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+                    </tr>
+                </table>
+            `;
+
+            const element = document.createElement('div');
+            element.innerHTML = html;
+
+            const opt = {
+                margin: 10,
+                filename: `FIFO_Valuation_${new Date().toISOString().split('T')[0]}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { orientation: 'landscape', unit: 'mm', format: 'a4' }
+            };
+
+            html2pdf().set(opt).from(element).save();
+            showAlert('PDF report generated successfully', 'success');
+        }
+
+        // Print Results
+        function printResults() {
+            const valuedItems = calculationResults.filter(r => r.status === 'Allocated');
+            const totalQty = valuedItems.reduce((sum, r) => sum + r.closingQty, 0);
+            const totalValue = valuedItems.reduce((sum, r) => sum + (r.totalValue || 0), 0);
+
+            let html = `<h2>FIFO Weighted Average Cost Calculation Report</h2>`;
+            html += `<p>Generated: ${new Date().toLocaleString('en-IN')}</p>`;
+            html += `<table border="1" cellpadding="5" style="border-collapse: collapse; width: 100%;"><tr><th>Item</th><th>Qty (Kg)</th><th>Rate (₹)</th><th>Value (₹)</th></tr>`;
+            
+            valuedItems.forEach(r => {
+                html += `<tr><td>${r.item}</td><td>${r.closingQty.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td><td>₹${r.weightedAvgRate.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td><td>₹${r.totalValue.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td></tr>`;
+            });
+            
+            html += `<tr style="font-weight: bold;"><td>TOTAL</td><td>${totalQty.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td><td>—</td><td>₹${totalValue.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td></tr></table>`;
+
+            const printWindow = window.open('', '', 'height=600,width=800');
+            printWindow.document.write(html);
+            printWindow.document.close();
+            printWindow.print();
+
+            showAlert('Print dialog opened', 'info');
+        }
+
+        // Reset Calculator
+        function resetCalculator() {
+            if (confirm('Start a new calculation? Current results will be lost.')) {
+                purchaseData = [];
+                closingStockData = [];
+                calculationResults = [];
+                document.getElementById('purchaseFile').value = '';
+                document.getElementById('stockFile').value = '';
+                document.getElementById('previewSection').style.display = 'none';
+                document.getElementById('resultsSection').style.display = 'none';
+                showAlert('Calculator reset. Ready for new data.', 'info');
+            }
+        }
+
+        // Show Alert Messages
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            document.querySelector('.content').insertBefore(alertDiv, document.querySelector('.section'));
+            
+            setTimeout(() => {
+                alertDiv.style.opacity = '0';
+                alertDiv.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => alertDiv.remove(), 300);
+            }, 5000);
+        }
+
+        // Auto-set date to today if not already set
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('manualPurchaseDate');
+            if (dateInput) dateInput.value = today;
+        });
+    </script>
+</body>
+</html>
